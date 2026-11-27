@@ -956,7 +956,7 @@
                             <div class="important_goal_status_display">
                                 <div class="upper">
                                     <div class="right-corner">
-                                        <div class="important_goal_status_display_title"><h6>${g.title}</h6></div>
+                                        <div class="important_goal_status_display_title"><h6>${g.name || g.title || 'Unnamed Goal'}</h6></div>
                                         <div class="important_goal_status_display_completion_status">
                                             <div class="important_goal_status_display_completion_status_icon"><i class="fa-regular fa-calendar" style="color: ${statusColor};"></i></div>
                                             <div class="important_goal_status_display_completion_status_title"><h6 style="color: ${statusColor};">${statusText}</h6></div>
@@ -1107,12 +1107,16 @@
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...'; btn.disabled = true;
 
         const payload = {
-            id: crypto.randomUUID(), user_id: currentUser.id,
-            description: document.getElementById('dashExpDesc').value, amount: parseFloat(document.getElementById('dashExpAmount').value),
-            category: document.getElementById('dashExpCategory').value, date: document.getElementById('dashExpDate').value,
-            payment_method: document.getElementById('dashExpPayment').value, is_recurring: document.getElementById('dashExpRecurring').checked,
-            notes: document.getElementById('dashExpNotes').value
-        };
+    id: crypto.randomUUID(),
+    user_id: currentUser.id,
+    title: document.getElementById('dashExpDesc').value, // change to `name:` if expenses.html uses `name`
+    amount: parseFloat(document.getElementById('dashExpAmount').value),
+    category: document.getElementById('dashExpCategory').value,
+    date: document.getElementById('dashExpDate').value,
+    payment_method: document.getElementById('dashExpPayment').value,
+    is_recurring: document.getElementById('dashExpRecurring').checked,
+    notes: document.getElementById('dashExpNotes').value
+};
 
         const { error } = await supabase.from('finance_app_expense').insert([payload]);
         if (error) {
@@ -1138,11 +1142,15 @@
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...'; btn.disabled = true;
 
         const payload = {
-            id: crypto.randomUUID(), user_id: currentUser.id, title: document.getElementById('dashGoalTitle').value,
-            description: document.getElementById('dashGoalDesc').value, target_amount: parseFloat(document.getElementById('dashGoalTarget').value),
-            current_amount: parseFloat(document.getElementById('dashGoalCurrent').value || 0), category: document.getElementById('dashGoalCategory').value,
-            deadline: document.getElementById('dashGoalDate').value 
-        };
+    id: crypto.randomUUID(),
+    user_id: currentUser.id,
+    name: document.getElementById('dashGoalTitle').value,
+    description: document.getElementById('dashGoalDesc').value,
+    target_amount: parseFloat(document.getElementById('dashGoalTarget').value),
+    current_amount: parseFloat(document.getElementById('dashGoalCurrent').value || 0),
+    category: document.getElementById('dashGoalCategory').value,
+    deadline: document.getElementById('dashGoalDate').value
+};
 
         const { error } = await supabase.from('finance_app_goal').insert([payload]);
         if (error) {
