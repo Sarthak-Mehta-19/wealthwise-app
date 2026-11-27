@@ -502,63 +502,31 @@
     // MODULE C: FETCH & RENDER GOALS
     // ==========================================
     async function fetchAndRenderGoals() {
-    if (!currentUser) return;
-    
-    const wrapper = document.getElementById('goalCardsList'); // Or your specific wrapper ID
-    
     try {
         const { data, error } = await supabase
             .from('finance_app_goal')
             .select('*')
             .eq('user_id', currentUser.id)
-            .order('deadline', { ascending: true });
+            .order('created_at', { ascending: false });
 
         if (error) throw error;
 
-        allGoalsData = data || [];
-        
-        // THE CRITICAL FIX: Ensure the loading spinner is cleared even if array is empty
-        if (allGoalsData.length === 0) {
-            wrapper.innerHTML = `
-                <div style="text-align: center; padding: 40px; color: #64748B; grid-column: 1 / -1;">
-                    <i class="fa-solid fa-bullseye" style="font-size: 32px; color: #cbd5e1; margin-bottom: 16px;"></i>
-                    <h4>No savings goals found. Click 'Create New Goal' to start!</h4>
-                </div>`;
-            return;
-        }
+        // Populate the master array with null-safe fields
+        allGoalsData = (data || []).map(g => ({
+            ...g,
+            name: g.name || g.title || 'Unnamed Goal',
+            current_amount: Number(g.current_amount || 0),
+            target_amount: Number(g.target_amount || 0)
+        }));
 
-        let html = '';
-        allGoalsData.forEach(g => {
-            // THE CRITICAL FIX: Safe fallback prevents TypeError: Cannot read properties of undefined
-            const displayTitle = g.name || g.title || 'Unnamed Goal';
-            const target = parseFloat(g.target_amount) || 0;
-            const current = parseFloat(g.current_amount) || 0;
-            const progress = target > 0 ? Math.min(100, (current / target) * 100).toFixed(1) : 0;
-            
-            html += `
-                <div class="goal-card">
-                    <div class="goal-card-header">
-                        <h3>${displayTitle}</h3>
-                        <span class="badge">${g.category || 'other'}</span>
-                    </div>
-                    <div class="goal-progress-bar">
-                        <div class="progress-fill" style="width: ${progress}%;"></div>
-                    </div>
-                    <div class="goal-numbers">
-                        <span>₹ ${current.toLocaleString('en-IN')}</span>
-                        <span>of ₹ ${target.toLocaleString('en-IN')} (${progress}%)</span>
-                    </div>
-                </div>`;
-        });
-
-        // Replacing wrapper.innerHTML removes the loading spinner completely
-        wrapper.innerHTML = html;
-
+        // Call your existing styled renderer (and summary updater if separate)
+        renderGoalsList();
+        if (typeof updateSummaryCards === 'function') updateSummaryCards();
     } catch (err) {
         console.error("Error rendering goals:", err);
-        // Fail-safe: Remove spinner and show error message if a crash occurs
-        if (wrapper) {
-            wrapper.innerHTML = `<p style="color: #ef4444; text-align: center; grid-column: 1 / -1;">Failed to load goals. Please refresh the page.</p>`;
+        const container = document.getElementById('goalCardsList');
+        if (container) {
+            container.innerHTML = `<p style="color: #ef4444; text-align: center; grid-column: 1 / -1;">Failed to load goals.</p>`;
         }
     }
 }
