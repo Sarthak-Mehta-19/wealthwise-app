@@ -504,7 +504,7 @@
     async function fetchAndRenderGoals() {
     if (!currentUser) return;
     
-    const wrapper = document.getElementById('goalsContainer'); // Or your specific wrapper ID
+    const wrapper = document.getElementById('goalCardsList'); // Or your specific wrapper ID
     
     try {
         const { data, error } = await supabase
