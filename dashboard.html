@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wealthwise | Home</title>
+    <title>Milestone | Home</title>
     <!--StyleSheet-->
     <link rel="stylesheet" href="style.css">
     <!--Font Awesome-->
@@ -22,7 +22,7 @@
             </div>
             <div class="text">
                 <div class="main_text">
-                    <p>WealthWise</p>
+                    <p>Mliestone</p>
                 </div>
                 <div class="subtext">
                     <p>AI-Powered Finance</p>
@@ -1149,7 +1149,7 @@
     target_amount: parseFloat(document.getElementById('dashGoalTarget').value),
     current_amount: parseFloat(document.getElementById('dashGoalCurrent').value || 0),
     category: document.getElementById('dashGoalCategory').value,
-    deadline: document.getElementById('dashGoalDate').value
+    deadline: document.getElementById('dashGoalDate').value 
 };
 
         const { error } = await supabase.from('finance_app_goal').insert([payload]);
